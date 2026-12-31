@@ -2,21 +2,7 @@
 layout: page
 title: 原创技术文章
 permalink: /tech-notes/
-hide_title: true
 ---
 
-<section class="hero-card">
-  <p class="hero-kicker">ORIGINAL TECHNICAL POSTS / BY DANDING</p>
-  <h1>原创技术文章</h1>
-  <p>这些文章来自 Danding 的真实工程实践，包括技术拆解、失败复盘与可以重新验证的解决方法。</p>
-</section>
-
-<ul class="archive">
-  {% assign note_posts = site.posts | where: "content_type", "tech_notes" %}
-  {% for post in note_posts %}
-    <li>
-      <a href="{{ site.baseurl }}{{ post.url }}">{{ post.title }}</a>
-      <time>{{ post.date | date: "%Y-%m-%d" }}</time>
-    </li>
-  {% endfor %}
-</ul>
+{% assign originals = site.posts | where: "authorship", "original" %}
+{% include post-list.html posts=originals date_format="%Y.%m.%d" %}

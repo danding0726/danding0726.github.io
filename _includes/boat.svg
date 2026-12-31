@@ -1,0 +1,18 @@
+<svg class="boat" viewBox="0 0 260 106" fill="none" aria-hidden="true">
+  <circle cx="183" cy="34" r="18" fill="var(--sun)"/>
+  <g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+    <!-- The far shore -->
+    <path opacity=".34" d="M7 65h46m-28-3 7-1 13-5 5 1 9-3 12 4 6-1 13 6 19 2m-64-2 18-4 15 4m-18 5h35m58-6 21-6 6 1 15-5 7-4 7 1 10-2 14 6 6 1 13 5m-77 3 12-2 10 1 8-3 9 2 16-3 11 3 9 1m-83 4h83m-60 4h26"/>
+    <path d="M78 31q5-1 8 3 1-5 6-6m12-10q4-1 6 2 1-3 4-4m-52 26q3-1 5 1 1-3 4-3" stroke-width="1.45"/>
+    <!-- Folded paper and its reflection -->
+    <g stroke-width="1.55" fill="var(--paper)">
+      <path d="m87 68 20-8 23-21 17 20 26 5-20 16-45 2z"/>
+      <path d="m87 68 42-12 44 8-40 11-46-7Zm42-12 1-17m-24 24 1-3m40-1 3 1"/>
+      <path d="m87 68 46 7 40-11-20 16-45 2z"/>
+      <path d="m106 71 24-32 20 31-17 5z"/>
+      <path fill="currentColor" d="m130 39 3 36-27-4z" fill-opacity=".08"/>
+      <path d="m133 75-25 7m25-7 20 5"/>
+    </g>
+    <path stroke-width="1.15" d="M50 80h32m5 2h21m50-2h27m5-1h13M73 86h14m10 1 49-1m9 1h13m-52 5h22m-11 4h11M28 75h13m23-2h12m106 1h17m24 3h13"/>
+  </g>
+</svg>

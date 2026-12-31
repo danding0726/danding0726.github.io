@@ -2,166 +2,40 @@
 layout: default
 ---
 
-{% assign graph_posts = site.posts | where: "graph", true %}
-{% assign original_graph_posts = graph_posts | where: "authorship", "original" %}
-{% assign daily_posts = site.posts | where: "content_type", "ai_daily" %}
-{% assign insight_posts = site.posts | where: "content_type", "ai_insight" %}
-{% assign ai_posts_count = daily_posts.size | plus: insight_posts.size %}
-<section class="knowledge-cosmos" data-knowledge-cosmos aria-labelledby="cosmos-title">
-  <canvas class="cosmos-particles" data-cosmos-particles aria-hidden="true"></canvas>
-  <div class="cosmos-dust" aria-hidden="true"></div>
-  <div class="cosmos-grid" aria-hidden="true"></div>
-  <div class="cosmos-stars" aria-hidden="true"></div>
-  <div class="cosmos-nebula" aria-hidden="true"></div>
+{% if paginator.page == 1 or paginator == nil %}
+<section class="intro">
+  <div>
+    <h1>你好，我是 Danding。</h1>
+    <p>记录模型量化、推理部署中的实践与思考。</p>
+  </div>
+  {% include boat.svg %}
+</section>
+{% endif %}
 
-  <header class="cosmos-header">
-    <div>
-      <p class="cosmos-kicker"><span aria-hidden="true"></span>DANDING'S BLOG / KNOWLEDGE PLANETS</p>
-      <h1 id="cosmos-title">把技术文章，放进一张<br>可以探索的星图。</h1>
-      <p>这里是 Danding 的个人技术博客。你可以像宇航员一样造访不同主题星球，阅读我在模型量化、推理部署与工程实践中留下的记录。</p>
-    </div>
-    <div class="cosmos-header__systems">
-      <div class="cosmos-telemetry" aria-label="博客内容概览">
-        <span><i aria-hidden="true"></i>BLOG ONLINE</span>
-        <span>{{ site.data.knowledge.planets.size }} 个主题 · {{ original_graph_posts.size }} 篇原创文章</span>
-      </div>
-      {% include reading-toggle.html %}
-    </div>
+<section aria-labelledby="recent">
+  <header class="section-head">
+    {% if paginator.page > 1 %}
+      <h1 id="recent">过往文章</h1>
+    {% else %}
+      <h2 id="recent">最近文章</h2>
+    {% endif %}
+    <a href="{{ '/archive/' | relative_url }}">全部文章</a>
   </header>
-
-  <div class="cosmos-location" aria-live="polite">
-    <button type="button" class="cosmos-back" data-cosmos-back hidden>
-      <span aria-hidden="true">←</span> 返回博客星图
-    </button>
-    <span data-cosmos-location>博客星图 / 选择一个主题</span>
-  </div>
-
-  <div class="cosmos-stage">
-    <svg class="cosmos-routes" viewBox="0 0 1000 700" preserveAspectRatio="none" aria-hidden="true">
-      <defs>
-        <marker id="route-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
-          <path d="M 0 0 L 10 5 L 0 10 z"></path>
-        </marker>
-      </defs>
-      {% for relation in site.data.knowledge.relations %}
-      <g class="cosmos-route cosmos-route--{{ relation.kind }}" data-route-from="{{ relation.from }}" data-route-to="{{ relation.to }}">
-        <line x1="{{ relation.x1 }}" y1="{{ relation.y1 }}" x2="{{ relation.x2 }}" y2="{{ relation.y2 }}"{% if relation.kind == 'knowledge' %} marker-end="url(#route-arrow)"{% endif %}></line>
-      </g>
-      {% endfor %}
-    </svg>
-
-    <div class="cosmos-planets" aria-label="博客主题星球">
-      {% for planet in site.data.knowledge.planets %}
-        {% assign planet_posts = graph_posts | where: "planet", planet.id %}
-        <div class="cosmos-planet cosmos-planet--{{ planet.tone }}"
-             data-planet="{{ planet.id }}"
-             data-planet-title="{{ planet.title_zh }}"
-             style="--planet-x: {{ planet.x }}%; --planet-y: {{ planet.y }}%; --planet-size: {{ planet.size }}px;">
-          <button class="planet-target" type="button" data-planet-open aria-expanded="false" aria-controls="planet-panel-{{ planet.id }}">
-            <span class="planet-aura" aria-hidden="true"></span>
-            <span class="planet-orbit planet-orbit--outer" aria-hidden="true"></span>
-            <span class="planet-orbit planet-orbit--inner" aria-hidden="true"></span>
-            <span class="planet-sphere" aria-hidden="true">
-              <i class="planet-scan"></i>
-              <b class="planet-terrain"></b>
-              <b class="planet-atmosphere"></b>
-            </span>
-            <span class="planet-identity">
-              <small>{{ planet.code }}</small>
-              <strong>{{ planet.title_zh }}</strong>
-              <em>{{ planet.title }} / {{ planet.topic }}</em>
-            </span>
-          </button>
-
-          <div class="planet-stations" aria-label="{{ planet.title_zh }}遗留痕迹">
-            {% if planet.kind == 'identity' %}
-              <a class="planet-station station--1" data-station href="{{ site.baseurl }}/about/#profile"><span>01</span><strong>简介</strong></a>
-              <a class="planet-station station--2" data-station href="{{ site.baseurl }}/about/#current-mission"><span>02</span><strong>方向</strong></a>
-              <a class="planet-station station--3" data-station href="{{ site.baseurl }}/about/#contact"><span>03</span><strong>联系</strong></a>
-            {% else %}
-              {% for post in planet_posts %}
-              <a class="planet-station station--{{ forloop.index }}" data-station href="{{ site.baseurl }}{{ post.url }}" aria-label="阅读《{{ post.title }}》">
-                <span>0{{ forloop.index }}</span><strong>文章</strong>
-              </a>
-              {% endfor %}
-            {% endif %}
-          </div>
-        </div>
-      {% endfor %}
-    </div>
-
-    <aside class="cosmos-detail" aria-label="主题文章列表">
-      {% for planet in site.data.knowledge.planets %}
-        {% assign planet_posts = graph_posts | where: "planet", planet.id %}
-        <section id="planet-panel-{{ planet.id }}" class="planet-panel" data-planet-panel="{{ planet.id }}" hidden>
-          <p class="planet-panel__code">{{ planet.title }} · {{ planet.topic }}</p>
-          <h2>{{ planet.title_zh }}</h2>
-          <p class="planet-panel__description">{{ planet.description }}</p>
-
-          <div class="planet-regions" aria-label="已扫描区域">
-            {% for region in planet.regions %}<span>{{ region }}</span>{% endfor %}
-          </div>
-
-          <div class="planet-panel__index">
-            <span>{% if planet.kind == 'identity' %}3 个信息入口{% else %}{{ planet_posts.size }} 篇相关文章{% endif %}</span>
-          </div>
-
-          <nav class="station-list" aria-label="{{ planet.title_zh }}痕迹列表">
-            {% if planet.kind == 'identity' %}
-              <a data-station href="{{ site.baseurl }}/about/#profile"><span>01</span><div><small>ABOUT DANDING</small><strong>个人简介与关注方向</strong></div><em>↗</em></a>
-              <a data-station href="{{ site.baseurl }}/about/#current-mission"><span>02</span><div><small>WRITING & RESEARCH</small><strong>博客内容与研究方向</strong></div><em>↗</em></a>
-              <a data-station href="{{ site.baseurl }}/about/#contact"><span>03</span><div><small>CONTACT</small><strong>GitHub 与邮箱</strong></div><em>↗</em></a>
-            {% else %}
-              {% for post in planet_posts %}
-              <a data-station href="{{ site.baseurl }}{{ post.url }}">
-                <span>0{{ forloop.index }}</span>
-                <div>
-                  <small>{% if post.authorship == 'original' %}原创文章{% elsif post.authorship == 'curated' %}转载文章{% else %}外部文章{% endif %}{% if post.source_author %} / {{ post.source_author }}{% endif %} · {{ post.date | date: "%Y.%m.%d" }}</small>
-                  <strong>{{ post.title }}</strong>
-                </div>
-                <em>↗</em>
-              </a>
-              {% endfor %}
-            {% endif %}
-          </nav>
-        </section>
-      {% endfor %}
-    </aside>
-
-    <nav class="cosmos-relays" aria-label="博客内容导航">
-      <a class="cosmos-relay cosmos-relay--archive" href="{{ site.baseurl }}/archive/">
-        <span class="cosmos-relay__icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="M3.5 7.5h6l2-2h3l2 2h4v11h-17z"></path><path d="M3.5 10.5h17"></path></svg>
-        </span>
-        <span class="cosmos-relay__copy">
-          <strong>全部文章</strong>
-          <small>BLOG ARCHIVE · {{ site.posts.size }} 篇</small>
-        </span>
-        <span class="cosmos-relay__arrow" aria-hidden="true">→</span>
-      </a>
-      <a class="cosmos-relay cosmos-relay--signal" href="{{ site.baseurl }}/ai-daily/">
-        <span class="cosmos-relay__icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"></circle><path d="M7.5 7.5a6.4 6.4 0 0 0 0 9M16.5 7.5a6.4 6.4 0 0 1 0 9M4.5 4.5a10.6 10.6 0 0 0 0 15M19.5 4.5a10.6 10.6 0 0 1 0 15"></path></svg>
-        </span>
-        <span class="cosmos-relay__copy">
-          <strong>AI 生成内容</strong>
-          <small>日报与深度解读 · {{ ai_posts_count }} 篇</small>
-        </span>
-        <span class="cosmos-relay__arrow" aria-hidden="true">→</span>
-      </a>
-    </nav>
-  </div>
-
-  <footer class="cosmos-footer">
-    <span>选择一个主题星球 · 点击查看文章</span>
-  </footer>
-
-  <noscript>
-    <div class="cosmos-noscript">
-      <p>星图暂时无法加载，你仍可以直接阅读以下文章。</p>
-      {% for post in graph_posts %}<a href="{{ site.baseurl }}{{ post.url }}">{{ post.title }}</a>{% endfor %}
-    </div>
-  </noscript>
+  {% assign posts = paginator.posts | default: site.posts %}
+  {% for post in posts %}
+  <article class="preview">
+    <h3>
+      <a href="{{ post.link | default: post.url | relative_url }}">{{ post.list_title | default: post.title | escape }}</a>
+    </h3>
+    <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%Y.%m.%d" }}</time>
+    <p>{{ post.description | default: post.excerpt | strip_html | strip_newlines | strip | truncate: 78 | escape }}</p>
+  </article>
+  {% endfor %}
 </section>
 
-<script src="{{ site.baseurl }}/js/knowledge-cosmos.js?v=20260713-clear-blog"></script>
+{% if paginator.total_pages > 1 %}
+<nav class="pager" aria-label="文章分页">
+  {% if paginator.previous_page %}<a href="{{ paginator.previous_page_path | relative_url }}">上一页</a>{% endif %}
+  {% if paginator.next_page %}<a rel="next" href="{{ paginator.next_page_path | relative_url }}">下一页</a>{% endif %}
+</nav>
+{% endif %}

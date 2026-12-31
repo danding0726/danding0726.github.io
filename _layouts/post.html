@@ -2,78 +2,31 @@
 layout: default
 ---
 
-{% assign current_planet = nil %}
-{% if page.planet %}
-  {% assign current_planet = site.data.knowledge.planets | where: "id", page.planet | first %}
-{% endif %}
-<article class="posts article-page">
-  {% if current_planet %}
-  <a class="post-breadcrumb" href="{{ site.baseurl }}/?planet={{ current_planet.id }}">← 返回「{{ current_planet.title_zh }}」主题</a>
-  {% else %}
-  <a class="post-breadcrumb" href="{{ site.baseurl }}/archive/">← 返回文章归档</a>
-  {% endif %}
-
-  <header class="post-header">
-    <p class="post-kicker">
-      {% if page.content_type == 'tech_notes' %}{% if page.authorship == 'curated' %}转载技术文章{% else %}原创技术文章{% endif %}{% elsif page.content_type == 'ai_insight' %}AI 深度解读{% elsif page.content_type == 'ai_daily' %}AI 日报{% else %}博客文章{% endif %}
-      <span>{{ page.date | date: "%Y.%m.%d" }}</span>
-    </p>
-
-    {% if page.title %}
-    <h1>{{ page.title }}</h1>
-    {% else %}
-    <h1>无标题文章</h1>
-    {% endif %}
-
-    {% if page.description %}
-    <p class="post-deck">{{ page.description }}</p>
-    {% endif %}
-
-    <div class="meta post-meta">
-      <span>{% if page.content_type == 'ai_insight' or page.content_type == 'ai_daily' %}内容来源 / AI 自动整理{% elsif page.authorship == 'curated' %}文章来源 / {{ page.source_author | default: "外部作者" }}{% else %}作者 / Danding{% endif %}</span>
-      <span aria-hidden="true">·</span>
-      <span>{{ page.date | date: "%Y-%m-%d" }}</span>
-
-      <ul class="tag">
-        {% for tag in page.tags limit:4 %}
-        <li>
-          <a href="{{ site.url }}{{ site.baseurl }}/tags#{{ tag }}">{{ tag }}</a>
-        </li>
-        {% endfor %}
-      </ul>
+<article class="post">
+  <header class="post-head">
+    <h1>{{ page.title | escape }}</h1>
+    <div class="byline">
+      <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%Y 年 %-m 月 %-d 日" }}</time>
+      {% if page.authorship == 'curated' %}<span>转载自 {{ page.source_author | default: "外部作者" | escape }}</span>{% endif %}
+      {% for tag in page.tags %}
+        <a href="{{ '/tags/' | relative_url }}#{{ tag | uri_escape }}">#{{ tag | escape }}</a>
+      {% endfor %}
     </div>
-
   </header>
-
-  <div class="entry post-entry">
-    {{ content }}
-  </div>
-
-  <footer class="post-end">
-    <span aria-hidden="true">{% if page.content_type == 'ai_insight' or page.content_type == 'ai_daily' %}□{% else %}Δ{% endif %}</span>
-    <p>{% if page.content_type == 'ai_insight' or page.content_type == 'ai_daily' %}本文结束 · 该内容由 AI 自动整理{% elsif page.authorship == 'curated' %}本文结束 · 转载内容版权归原作者所有{% else %}本文结束 · Danding 的原创技术记录{% endif %}</p>
-    {% if current_planet %}
-    <a href="{{ site.baseurl }}/?planet={{ current_planet.id }}">返回主题星球 ↗</a>
-    {% else %}
-    <a href="{{ site.baseurl }}/archive/">返回文章归档 ↗</a>
-    {% endif %}
-  </footer>
-
-  {% include disqus.html %}
-  {% include gitalk.html %}
+  {% if page.toc %}
+  <details>
+    <summary>文章目录</summary>
+    {% include toc.html html=content h_min=2 h_max=2 %}
+  </details>
+  {% endif %}
+  <div class="prose">{{ content }}</div>
 </article>
 
-<div class="pagination">
-  <span class="prev">
-    <a href="{% if current_planet %}{{ site.baseurl }}/?planet={{ current_planet.id }}{% else %}{{ site.baseurl }}/archive/{% endif %}">
-      <small>{% if current_planet %}所属主题{% else %}文章归档{% endif %}</small>
-      <strong>{% if current_planet %}{{ current_planet.title_zh }}{% else %}浏览全部博客文章{% endif %}</strong>
-    </a>
-  </span>
-  <span class="next">
-    <a href="{{ site.baseurl }}/">
-      <small>博客星图</small>
-      <strong>浏览其他文章主题</strong>
-    </a>
-  </span>
-</div>
+<nav class="pager" aria-label="相邻文章">
+  {% if page.previous %}
+    <a rel="prev" href="{{ page.previous.url | relative_url }}"><small>上一篇</small>{{ page.previous.list_title | default: page.previous.title | escape }}</a>
+  {% endif %}
+  {% if page.next %}
+    <a rel="next" href="{{ page.next.url | relative_url }}"><small>下一篇</small>{{ page.next.list_title | default: page.next.title | escape }}</a>
+  {% endif %}
+</nav>

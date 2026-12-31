@@ -2,67 +2,16 @@
 layout: page
 title: 文章标签
 permalink: /tags/
-hide_title: true
 ---
 
-{% if site.posts.size == 0 %}
-  <h2>No post found</h2>
-{% endif %}
-
-<section class="hero-card">
-  <p class="hero-kicker">BLOG TAGS / TOPIC INDEX</p>
-  <h1>文章标签</h1>
-  <p>这里按技术标签整理原创文章。选择一个标签，可以查看同一知识点下的相关内容。</p>
-</section>
-
-<div class="tags">
-  {% assign visible_posts = site.posts | where: "content_type", "tech_notes" %}
-  <ul class="label">
-    {% for tag in site.tags %}
-    {% assign visible_count = 0 %}
-    {% for post in tag[1] %}
-      {% if post.content_type == "tech_notes" %}
-        {% assign visible_count = visible_count | plus: 1 %}
-      {% endif %}
-    {% endfor %}
-    {% if visible_count > 0 %}
-    <li>
-      <a href="#{{ tag[0] }}">
-        <span>{{ tag[0] }}</span>
-        <span class="count">{{ visible_count }}</span>
-      </a>
-    </li>
-    {% endif %}
-    {% endfor %}
-  </ul>
-
-  {% for tag in site.tags %}
-    {% assign visible_count = 0 %}
-    {% for post in tag[1] %}
-      {% if post.content_type == "tech_notes" %}
-        {% assign visible_count = visible_count | plus: 1 %}
-      {% endif %}
-    {% endfor %}
-    {% if visible_count > 0 %}
-    <h2 id="{{ tag[0] }}">
-      {{ tag[0] }}
-    </h2>
-    <ul class="tag">
-      {% for post in tag[1] %}
-        {% if post.title != null and post.content_type == "tech_notes" %}
-          <li>
-            {% if post.link %}
-              <a href="{{ post.link }}">
-            {% else %}
-              <a href="{{ site.baseurl }}{{ post.url }}">
-            {% endif %}
-                {{ post.title }}
-              </a>
-              <time>{{ post.date | date: "%Y-%m-%d" }}</time>
-          </li>
-        {% endif %}
-      {% endfor %}
-    </ul>
-    {% endif %}
+{% assign tags = site.tags | sort %}
+<nav class="index-links" aria-label="按标签跳转">
+  {% for tag in tags %}
+    <a href="#{{ tag[0] | uri_escape }}">{{ tag[0] | escape }} <small>{{ tag[1].size }}</small></a>
   {% endfor %}
-</div>
+</nav>
+{% for tag in tags %}
+  <h2 id="{{ tag[0] | escape }}">{{ tag[0] | escape }}</h2>
+  {% assign tagged = tag[1] %}
+  {% include post-list.html posts=tagged date_format="%Y.%m.%d" %}
+{% endfor %}

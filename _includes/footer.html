@@ -1,5 +1,10 @@
-{% include svg-icons.html %}
-
-{% if site.footer-text %}
-<p>{{ site.footer-text }}</p>
-{% endif %}
+<footer class="colophon">
+  <span>© {{ site.time | date: "%Y" }} Danding</span>
+  <div>
+    <a href="https://github.com/{{ site.footer-links.github }}" rel="me">GitHub</a>
+    <a href="mailto:{{ site.footer-links.email }}">邮箱</a>
+    <a href="{{ '/feed.xml' | relative_url }}">
+      <svg aria-hidden="true" viewBox="0 0 20 20"><circle cx="4" cy="16" r="1.7" fill="currentColor" stroke="none"/><path d="M3 9a8 8 0 0 1 8 8M3 3a14 14 0 0 1 14 14"/></svg>RSS
+    </a>
+  </div>
+</footer>

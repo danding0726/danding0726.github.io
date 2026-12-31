@@ -3,9 +3,7 @@ layout: post
 title: "AIMET 量化踩坑实录：为什么 W16 比 W8 更容易触发 bias out of range？"
 date: 2026-03-19 15:20:00 +0800
 content_type: tech_notes
-graph: true
 authorship: original
-planet: model-quantization
 knowledge_points: [AIMET, W8, W16, Quantization Scale, Bias Encoding, Per-Channel, BN Folding]
 tags:
   - AIMET
@@ -13,7 +11,8 @@ tags:
   - QAIRT
   - Bias
   - 问题排查
-description: "结合一次真实排障，解释 bias out of range 的成因、为什么 W16 反而更容易触发，以及如何用 adjust_bias_encoding 做工程折中。"
+list_title: "AIMET 量化：为什么 W16 比 W8 更容易触发偏置溢出？"
+description: "排查一次 bias out of range 报错，看看输入和权重的缩放因子如何影响偏置。"
 ---
 
 最近在基于 AIMET 做模型量化时，我遇到了一个比较典型的问题：`W16` 量化模型在转换阶段报错 `bias out of range`，而且最终量化损失明显高于 `W8` 模型。这个问题在量化流程里并不少见，但我第一次踩到这个坑，所以把整个分析过程梳理一下。
